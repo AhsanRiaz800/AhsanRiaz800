@@ -1,0 +1,98 @@
+import type {Doctor, HealthRecord, Product} from '../types';
+
+export const doctors: Doctor[] = [
+  {
+    id: 'd1',
+    name: 'Dr. Meera Nair',
+    specialty: 'Women’s wellness & nutrition',
+    experience: '12 yrs exp.',
+    rating: '4.9',
+    emoji: '👩🏽‍⚕️',
+    slots: ['10:30 AM', '12:00 PM', '4:30 PM'],
+  },
+  {
+    id: 'd2',
+    name: 'Dr. Arjun Mehta',
+    specialty: 'Gut health & lifestyle',
+    experience: '9 yrs exp.',
+    rating: '4.8',
+    emoji: '👨🏽‍⚕️',
+    slots: ['11:00 AM', '2:30 PM', '6:00 PM'],
+  },
+  {
+    id: 'd3',
+    name: 'Dr. Kavya Iyer',
+    specialty: 'Skin & hair care',
+    experience: '8 yrs exp.',
+    rating: '4.9',
+    emoji: '👩🏻‍⚕️',
+    slots: ['9:30 AM', '3:00 PM', '5:30 PM'],
+  },
+];
+export const products: Product[] = [
+  {
+    id: 'p1',
+    name: 'Ashwagandha Calm',
+    description: 'Stress & sleep support',
+    price: 649,
+    emoji: '🌿',
+    color: '#DDEAD3',
+    badge: 'BESTSELLER',
+  },
+  {
+    id: 'p2',
+    name: 'Glow Ritual Oil',
+    description: 'Nourishing body oil',
+    price: 895,
+    emoji: '🫙',
+    color: '#F4E3CE',
+    badge: 'NEW',
+  },
+  {
+    id: 'p3',
+    name: 'Digest Ease',
+    description: 'Daily gut balance',
+    price: 499,
+    emoji: '🍃',
+    color: '#E5EBDB',
+    badge: 'POPULAR',
+  },
+  {
+    id: 'p4',
+    name: 'Herbal Tea Set',
+    description: 'A moment of calm',
+    price: 749,
+    emoji: '🍵',
+    color: '#F5EBCB',
+    badge: 'ORGANIC',
+  },
+];
+export const records: HealthRecord[] = [
+  {
+    id: 'r1',
+    title: 'Thyroid function test',
+    type: 'Lab report',
+    date: 'Aug 21, 2026',
+    tag: 'PDF attached',
+    icon: '◫',
+    color: '#E0EBD9',
+  },
+  {
+    id: 'r2',
+    title: 'Wellness consultation',
+    type: 'Consultation',
+    date: 'Aug 12, 2026',
+    tag: 'Dr. Meera Nair',
+    icon: '✦',
+    color: '#F4E4D4',
+  },
+  {
+    id: 'r3',
+    title: 'Seasonal allergy note',
+    type: 'Allergy',
+    date: 'Aug 04, 2026',
+    tag: 'Pollen',
+    icon: '!',
+    color: '#F5E6D1',
+  },
+];

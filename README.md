@@ -1,79 +1,51 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Amrutam — Ayurvedic Super App
 
-# Getting Started
+An offline-first React Native product prototype covering consultations, commerce, and a personal health timeline. The visual experience is deliberately calm and content-led; the engineering seams are designed for a production backend.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
-
-## Step 1: Start the Metro Server
-
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
-
-To start Metro, run the following command from the _root_ of your React Native project:
+## Run
 
 ```bash
-# using npm
-npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
-
-```bash
-# using npm
+npm install
+npm test
 npm run android
-
-# OR using Yarn
-yarn android
+# or: npm run ios
 ```
 
-### For iOS
+## Product areas
 
-```bash
-# using npm
-npm run ios
+- **Consult:** searchable practitioner catalogue, detail view, availability selection, confirmation and cancellation. Booking validation rejects expired, malformed, and already-active slots.
+- **Shop:** searchable catalogue, category affordances, add-to-bag interaction, and quantity badge.
+- **Records:** searchable chronological health timeline for reports, consultations, and allergies with record metadata and attachment indicators.
 
-# OR using Yarn
-yarn ios
+## Folder structure
+
+```
+App.tsx                         composition root and presentation shell
+src/data/fixtures.ts            replaceable mock-data adapter
+src/types.ts                    shared domain types
+src/features/consultations/     UI-independent booking domain rules + tests
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+In a fuller rollout, each feature owns `api`, `model`, `screens`, and `components` directories. Shared design tokens, navigation, network/cache adapters, telemetry, and state providers live under `src/core`. This intentionally small submission keeps the executable prototype easy to review while demonstrating the most failure-sensitive rule separately from UI.
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+## Architecture and state
 
-## Step 3: Modifying your App
+The app uses local React state for the interactive demo and immutable state updates for the cart. Derived catalogues are memoized with `useMemo`, so a search only recomputes when the query changes. Business rules stay in a pure module, making conflict behaviour testable without React Native.
 
-Now that you have successfully run the app, let's modify it.
+For a production data set (5,000 doctors / 20,000 products / 10,000 records), replace the small `ScrollView` demonstrations with feature-specific `FlatList`/`FlashList` views, stable `keyExtractor`s, paginated cursor APIs, memoized row components, and server-side filtering. The fixture boundary prevents UI code from knowing whether data is generated, cached, or remote.
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+## Offline and reliability strategy
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+The intended persistence layer is an API repository with a local cache (SQLite/MMKV): read cached data first, refresh in the background, and write cart mutations immediately. Bookings created offline are stored as `queued`, validated locally, and replayed by a connectivity-aware sync worker using idempotency keys. A server conflict becomes a visible “choose another slot” action rather than a silent overwrite.
 
-## Congratulations! :tada:
+At the API boundary, use typed result objects for timeout, invalid JSON, session expiry, partial data, and empty-state cases. The shell can then show retryable error states and global toast feedback without feature screens parsing errors. Add an error boundary, structured logger, remote configuration, and monitoring adapter under `src/core` for production.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Trade-offs and next steps
 
-### Now what?
+- This prototype avoids third-party UI, navigation, and storage packages to remain runnable in the supplied bare React Native dependency set.
+- The included fixtures are intentionally tiny for UI review; generated paged fixtures should be enabled for performance profiling.
+- Next: add React Navigation deep links, encrypted storage, biometric gate, English/Hindi localization, network sync, accessibility snapshots, and Detox coverage for the booking-to-cancel journey.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
+## Tests
 
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+`src/features/consultations/booking.test.ts` covers expiry, conflict, cancellation, and immutability. The existing app render smoke test provides one end-to-end render path. Add hook tests for repository cache/sync behaviour once the persistence adapter is introduced.
